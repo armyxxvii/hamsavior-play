@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>世界自己運作・Unity 版</title>
+<meta name="claude:search" content="一個在瀏覽器裡玩的 Unity 小遊戲試作。玩家在一座城裡顧四位夥伴的吃、傷、累和護具，點地圖上的人和地方選要做什麼。點陣風格，紙地圖配深綠色框，要橫著拿手機玩。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#091418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HamSaviors">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#091418;color:#f8f8f1;font:16px/1.6 "Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);width:min(100dvw,177.78dvh);height:min(56.25dvw,100dvh);outline:0;touch-action:none}
+#wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#091418}
+#bar{width:min(280px,70vw);height:8px;background:#414855}
+#fill{width:0;height:100%;background:#7bd082}
+#add{display:none;max-width:30em}
+#add button{margin-top:12px;padding:10px 18px;border:0;background:#7bd082;color:#091418;font:inherit}
+#turn{position:fixed;left:0;right:0;bottom:12vh;display:none;text-align:center;pointer-events:none}
+@media(orientation:portrait) and (max-width:600px){#turn{display:block}}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="turn">把手機橫過來，畫面會大很多。</div>
+<div id="wait"><div id="add">想要全螢幕、下次不用重新下載：點 Safari 的「分享」，選「加入主畫面」，再從主畫面打開。<br><button>先在這裡玩</button></div><div id="note">載入中…</div><div id="bar"><div id="fill"></div></div></div>
+<script src="Build/Web.loader.19574b2928.js"></script>
+<script>
+const wait = document.getElementById('wait'), note = document.getElementById('note'), fill = document.getElementById('fill');
+const fail = m => { wait.style.display = 'flex'; note.textContent = '開不起來：' + m; };
+// 畫布只用 0.5 倍數的倍率（960×540 為 1 倍）。其他倍率會讓版面一直重算，每格報錯又很卡。
+const canvas = document.getElementById('unity-canvas');
+const fit = () => {
+  const k = Math.min(2.5, Math.max(1, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1) / 480) / 2));
+  canvas.width = 960 * k;
+  canvas.height = 540 * k;
+};
+fit();
+addEventListener('resize', fit);
+// Tools/pack-web.js 壓過的版本會填這張表：[[拆開的網址…], 總大小, 類型]。下載完在這裡接起來解開，再交給 Unity。
+const PACKED = [[["Build/Web.data.1.2bb8b95c34.gz","Build/Web.data.2.dc2399ba3d.gz"],42862177,"application/octet-stream"],[["Build/Web.wasm.1.8c28e8a580.gz"],14609832,"application/wasm"]];
+const got = [0, 0];
+// 放在獨立網址的版本才存檔案。檔名帶內容代號，內容沒變就直接用手機裡那份，變了才下載；存不進去（空間不夠、無痕模式）就照常玩。
+const SITE = true;
+const store = SITE && window.caches ? caches.open('game').catch(() => null) : Promise.resolve(null);
+const kept = async url => { const box = await store; return box && box.match(url).catch(() => null); };
+const keep = async (url, parts) => { const box = await store; if (box) await box.put(url, new Response(new Blob(parts))).catch(() => {}); };
+const dropOld = async () => {
+  const box = await store;
+  if (!box) return;
+  const now = new Set(PACKED.flatMap(([urls]) => urls).map(url => new URL(url, location.href).href));
+  for (const asked of await box.keys()) if (!now.has(asked.url)) await box.delete(asked);
+};
+const show = p => { fill.style.width = 100 * p + '%'; note.textContent = '載入中… ' + Math.round(100 * p) + '%'; };
+const unpack = async ([urls, , type], i) => {
+  const parts = [];
+  for (const url of urls) {
+    const old = await kept(url), answer = old || await fetch(url);
+    if (!answer.ok) throw new Error('下載不到 ' + url + '（' + answer.status + '）');
+    const reader = answer.body.getReader(), first = parts.length;
+    for (let r; !(r = await reader.read()).done;) {
+      parts.push(r.value);
+      got[i] += r.value.length;
+      show(0.9 * Math.min(1, (got[0] + got[1]) / (PACKED[0][1] + PACKED[1][1])));
+    }
+    if (!old) await keep(url, parts.slice(first));
+  }
+  let blob = new Blob(parts, { type });
+  const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
+  if (head[0] === 0x1f && head[1] === 0x8b) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': type } }).blob();
+  return URL.createObjectURL(blob);
+};
+const start = ([dataUrl, codeUrl], from) => createUnityInstance(canvas, {
+  dataUrl,
+  frameworkUrl: 'Build/Web.framework.c9e4bd50bf.js',
+  codeUrl,
+  streamingAssetsUrl: 'StreamingAssets',
+  companyName: "DefaultCompany",
+  productName: "HamSaviorDemo2",
+  productVersion: "1.0",
+  autoSyncPersistentDataPath: true,
+  matchWebGLToCanvasSize: false,
+  ...(PACKED && { cacheControl: () => 'no-store' }),
+  showBanner: (message, type) => { if (type === 'error') fail(message); },
+}, p => show(from + (1 - from) * p));
+// iPhone 只有從主畫面打開才能全螢幕，而且主畫面和 Safari 的檔案是分開存的，所以先問再下載。
+const isApple = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ready = !SITE || !isApple || navigator.standalone ? Promise.resolve() : new Promise(go => {
+  const add = document.getElementById('add'), bar = document.getElementById('bar');
+  add.style.display = 'block';
+  note.style.display = bar.style.display = 'none';
+  add.querySelector('button').onclick = () => { add.style.display = 'none'; note.style.display = bar.style.display = ''; go(); };
+});
+if (SITE && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (SITE && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if (typeof createUnityInstance === 'undefined') fail('遊戲檔案沒載到，重新整理看看。');
+else ready.then(() => PACKED ? Promise.all(PACKED.map(unpack)).then(urls => start(urls, 0.9)) : start(['Build/Web.data', 'Build/Web.wasm'], 0))
+  .then(() => { wait.style.display = 'none'; dropOld().catch(() => {}); })
+  .catch(e => fail(e && e.message || e));
+</script>
+</body>
+</html>
