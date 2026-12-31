@@ -17,8 +17,10 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#091418;color:#f8f8f1;font:16px/1.6 "Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
-body{display:flex;align-items:center;justify-content:center}
-canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);width:min(100dvw,177.78dvh);height:min(56.25dvw,100dvh);outline:0;touch-action:none}
+body{display:flex;align-items:center;justify-content:center;padding-top:var(--top);--top:0px}
+/* iPhone 打橫時最上緣那一條的點擊不會傳給網頁，畫面讓開那裡，上排按鈕才按得到 */
+@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){body{--top:max(24px,env(safe-area-inset-top))}}
+canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);width:min(100dvw,(100dvh - var(--top))*1.7778);height:min(56.25dvw,100dvh - var(--top));outline:0;touch-action:none}
 #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#091418}
 #bar{width:min(280px,70vw);height:8px;background:#414855}
 #fill{width:0;height:100%;background:#7bd082}
@@ -32,7 +34,7 @@ canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);width:m
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="turn">把手機橫過來，畫面會大很多。</div>
 <div id="wait"><div id="add">想要全螢幕、下次不用重新下載：點 Safari 的「分享」，選「加入主畫面」，再從主畫面打開。<br><button>先在這裡玩</button></div><div id="note">載入中…</div><div id="bar"><div id="fill"></div></div></div>
-<script src="Build/Web.loader.0e6b635670.js"></script>
+<script src="Build/Web.loader.be2b3ca3a6.js"></script>
 <script>
 const wait = document.getElementById('wait'), note = document.getElementById('note'), fill = document.getElementById('fill');
 const fail = m => { wait.style.display = 'flex'; note.textContent = '開不起來：' + m; };
@@ -46,7 +48,7 @@ const fit = () => {
 fit();
 addEventListener('resize', fit);
 // Tools/pack-web.js 壓過的版本會填這張表：[[拆開的網址…], 總大小, 類型]。下載完在這裡接起來解開，再交給 Unity。
-const PACKED = [[["Build/Web.data.1.d953e7de9e.gz","Build/Web.data.2.b9f60b3fc9.gz"],30941216,"application/octet-stream"],[["Build/Web.wasm.1.cf1e2f5ae8.gz"],14701754,"application/wasm"]];
+const PACKED = [[["Build/Web.data.1.c1f9a0a910.gz","Build/Web.data.2.f611048a37.gz"],30952177,"application/octet-stream"],[["Build/Web.wasm.1.a7e51508fa.gz"],14737411,"application/wasm"]];
 const got = [0, 0];
 // 放在獨立網址的版本才存檔案。檔名帶內容代號，內容沒變就直接用手機裡那份，變了才下載；存不進去（空間不夠、無痕模式）就照常玩。
 const SITE = true;
@@ -80,7 +82,7 @@ const unpack = async ([urls, , type], i) => {
 };
 const start = ([dataUrl, codeUrl], from) => createUnityInstance(canvas, {
   dataUrl,
-  frameworkUrl: 'Build/Web.framework.84406c25e2.js',
+  frameworkUrl: 'Build/Web.framework.b071be25d8.js',
   codeUrl,
   streamingAssetsUrl: 'StreamingAssets',
   companyName: "DefaultCompany",
