@@ -1,7 +1,7 @@
 // 獨立網址版：沒網路也能開。頁面先問網路有沒有新版，問不到才用手機裡那份；其他小檔檔名帶內容代號，存過就不再下載。
 // 遊戲的大檔（.gz）由頁面自己存，才看得到進度。
 const Box = 'page';
-const FILES = ["./","manifest.json","icon.png","Build/Web.framework.34a7645f39.js","Build/Web.loader.1032d03de0.js"];
+const FILES = ["./","manifest.json","icon.png","Build/Web.framework.7dc8e5cfe4.js","Build/Web.loader.1032d03de0.js"];
 // 頁面一改這行就跟著變，手機才會知道要換掉存著的頁面。
 const PAGE = '3f943f5fa6';
 self.addEventListener('install', e => e.waitUntil(caches.open(Box).then(box => box.addAll(FILES.map(url => new Request(url, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
