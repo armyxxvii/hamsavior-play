@@ -36,10 +36,10 @@ canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);width:m
 <script>
 const wait = document.getElementById('wait'), note = document.getElementById('note'), fill = document.getElementById('fill');
 const fail = m => { wait.style.display = 'flex'; note.textContent = '開不起來：' + m; };
-// 畫布只用 0.5 倍數的倍率（960×540 為 1 倍）。其他倍率會讓版面一直重算，每格報錯又很卡。
+// 畫布只用整數倍（960×540 為 1 倍）。其他倍率字寬對不齊像素，版面會每一格一直重算，手機上卡到點不動。
 const canvas = document.getElementById('unity-canvas');
 const fit = () => {
-  const k = Math.min(2.5, Math.max(1, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1) / 480) / 2));
+  const k = canvas.clientWidth * (window.devicePixelRatio || 1) > 1000 ? 2 : 1;
   canvas.width = 960 * k;
   canvas.height = 540 * k;
 };

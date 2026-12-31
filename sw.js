@@ -3,7 +3,7 @@
 const Box = 'page';
 const FILES = ["./","manifest.json","icon.png","Build/Web.framework.34a7645f39.js","Build/Web.loader.1032d03de0.js"];
 // 頁面一改這行就跟著變，手機才會知道要換掉存著的頁面。
-const PAGE = 'b8bdb03fd8';
+const PAGE = '3f943f5fa6';
 self.addEventListener('install', e => e.waitUntil(caches.open(Box).then(box => box.addAll(FILES.map(url => new Request(url, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const box = await caches.open(Box), now = new Set(FILES.map(url => new URL(url, self.registration.scope).href));
