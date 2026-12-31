@@ -32,7 +32,7 @@ canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh);width:m
 <canvas id="unity-canvas" tabindex="-1"></canvas>
 <div id="turn">把手機橫過來，畫面會大很多。</div>
 <div id="wait"><div id="add">想要全螢幕、下次不用重新下載：點 Safari 的「分享」，選「加入主畫面」，再從主畫面打開。<br><button>先在這裡玩</button></div><div id="note">載入中…</div><div id="bar"><div id="fill"></div></div></div>
-<script src="Build/Web.loader.1032d03de0.js"></script>
+<script src="Build/Web.loader.0e6b635670.js"></script>
 <script>
 const wait = document.getElementById('wait'), note = document.getElementById('note'), fill = document.getElementById('fill');
 const fail = m => { wait.style.display = 'flex'; note.textContent = '開不起來：' + m; };
@@ -46,7 +46,7 @@ const fit = () => {
 fit();
 addEventListener('resize', fit);
 // Tools/pack-web.js 壓過的版本會填這張表：[[拆開的網址…], 總大小, 類型]。下載完在這裡接起來解開，再交給 Unity。
-const PACKED = [[["Build/Web.data.1.4bf5728908.gz","Build/Web.data.2.31845bd022.gz"],30941221,"application/octet-stream"],[["Build/Web.wasm.1.e412bd98ce.gz"],14703223,"application/wasm"]];
+const PACKED = [[["Build/Web.data.1.d953e7de9e.gz","Build/Web.data.2.b9f60b3fc9.gz"],30941216,"application/octet-stream"],[["Build/Web.wasm.1.cf1e2f5ae8.gz"],14701754,"application/wasm"]];
 const got = [0, 0];
 // 放在獨立網址的版本才存檔案。檔名帶內容代號，內容沒變就直接用手機裡那份，變了才下載；存不進去（空間不夠、無痕模式）就照常玩。
 const SITE = true;
@@ -80,7 +80,7 @@ const unpack = async ([urls, , type], i) => {
 };
 const start = ([dataUrl, codeUrl], from) => createUnityInstance(canvas, {
   dataUrl,
-  frameworkUrl: 'Build/Web.framework.7dc8e5cfe4.js',
+  frameworkUrl: 'Build/Web.framework.84406c25e2.js',
   codeUrl,
   streamingAssetsUrl: 'StreamingAssets',
   companyName: "DefaultCompany",
